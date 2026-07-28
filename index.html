@@ -282,7 +282,7 @@
     /* Image Selector & Canvas Area */
     .image-picker {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
       gap: 12px;
       margin-bottom: 1.5rem;
     }
@@ -295,6 +295,7 @@
       aspect-ratio: 4/3;
       position: relative;
       transition: all 0.2s;
+      background: rgba(15, 23, 42, 0.6);
     }
 
     .image-option img {
@@ -308,6 +309,25 @@
       box-shadow: 0 0 0 3px var(--accent-glow);
     }
 
+    .upload-option-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 8px;
+      color: var(--text-muted);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+
+    .upload-option-box:hover {
+      border-color: var(--accent-secondary);
+      color: var(--text-main);
+      background: rgba(6, 182, 212, 0.1);
+    }
+
     .canvas-wrapper {
       position: relative;
       display: inline-block;
@@ -317,11 +337,16 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.5);
       border: 1px solid var(--border-color);
       cursor: crosshair;
+      background: #0f172a;
+      min-width: 300px;
+      min-height: 220px;
     }
 
     .canvas-wrapper img {
       display: block;
       max-width: 100%;
+      max-height: 450px;
+      width: auto;
       height: auto;
       user-select: none;
     }
@@ -473,9 +498,9 @@
           <p>Since authentications rely on mouse click coordinates on arbitrary image pixels, hardware and software keyloggers cannot record keypresses.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">👁️</div>
-          <h3>Shoulder-Surfing Resistant</h3>
-          <p>Click locations are subtle and variable across high-resolution images, preventing observers from memorizing text patterns.</p>
+          <div class="feature-icon">📁</div>
+          <h3>System File Uploads</h3>
+          <p>Upload any personal photo or custom security image directly from your computer to use as your graphical password canvas.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">🎯</div>
@@ -510,8 +535,9 @@
           </div>
 
           <div class="form-group" style="margin-top:1.5rem;">
-            <label>1. Select Security Image</label>
+            <label>1. Select Preset Image OR Upload Custom Image From System</label>
             <div class="image-picker">
+              <!-- Presets -->
               <div class="image-option selected" onclick="selectSecurityImage(this, 'svg-grid')">
                 <svg width="100%" height="100%" viewBox="0 0 400 300" style="background:#1e293b;">
                   <defs>
@@ -540,6 +566,16 @@
                   <polygon points="180,220 240,110 300,220" fill="#047857"/>
                   <text x="200" y="50" fill="#ecfdf5" font-size="14" text-anchor="middle">Landscape C</text>
                 </svg>
+              </div>
+
+              <!-- Upload Custom File Box -->
+              <div class="image-option" id="uploadOptionTile" onclick="triggerCustomUpload()">
+                <input type="file" id="customImgFileInput" accept="image/*" style="display:none;" onchange="handleCustomFileUpload(event)">
+                <div class="upload-option-box" id="uploadBoxInner">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span style="font-size:0.8rem; font-weight:600; margin-top:6px;">Upload File</span>
+                  <span style="font-size:0.7rem; color:var(--text-muted);">From System</span>
+                </div>
               </div>
             </div>
           </div>
@@ -680,6 +716,7 @@ python manage.py runserver 0.0.0.0:8000
   <script>
     // System State
     let currentRegImage = 'svg-grid';
+    let customUploadedImageData = null;
     let regClicks = [];
     let loginClicks = [];
     let currentLoginUser = null;
@@ -752,6 +789,39 @@ python manage.py runserver 0.0.0.0:8000
       if (tabId === 'admin') renderAdminTable();
     }
 
+    // Custom File Upload Trigger
+    function triggerCustomUpload() {
+      document.getElementById('customImgFileInput').click();
+    }
+
+    function handleCustomFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        alert('Please select a valid image file (JPG, PNG, GIF, WebP, etc.).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        customUploadedImageData = e.target.result;
+        currentRegImage = 'custom-uploaded';
+
+        // Update tile UI
+        document.querySelectorAll('.image-option').forEach(opt => opt.classList.remove('selected'));
+        const uploadTile = document.getElementById('uploadOptionTile');
+        uploadTile.classList.add('selected');
+        document.getElementById('uploadBoxInner').innerHTML = `
+          <img src="${customUploadedImageData}" alt="Custom Upload" style="width:100%; height:100%; object-fit:cover; border-radius:6px;" />
+        `;
+
+        resetRegClicks();
+        renderRegImage();
+      };
+      reader.readAsDataURL(file);
+    }
+
     // Image Selection during Register
     function selectSecurityImage(el, key) {
       document.querySelectorAll('.image-option').forEach(opt => opt.classList.remove('selected'));
@@ -763,7 +833,11 @@ python manage.py runserver 0.0.0.0:8000
 
     function renderRegImage() {
       const container = document.getElementById('regImageContainer');
-      container.innerHTML = SVG_IMAGES[currentRegImage];
+      if (currentRegImage === 'custom-uploaded' && customUploadedImageData) {
+        container.innerHTML = `<img src="${customUploadedImageData}" alt="Custom Security Image" style="max-width:100%; height:auto; display:block; user-select:none;" />`;
+      } else {
+        container.innerHTML = SVG_IMAGES[currentRegImage] || SVG_IMAGES['svg-grid'];
+      }
     }
 
     // Recording Registration Clicks
@@ -826,9 +900,11 @@ python manage.py runserver 0.0.0.0:8000
         return;
       }
 
+      const imageToSave = (currentRegImage === 'custom-uploaded') ? customUploadedImageData : currentRegImage;
+
       db.push({
         username, email, contact, address,
-        image: currentRegImage,
+        image: imageToSave,
         points: regClicks
       });
 
@@ -863,8 +939,13 @@ python manage.py runserver 0.0.0.0:8000
       document.getElementById('loginStep1').style.display = 'none';
       document.getElementById('loginStep2').style.display = 'block';
 
-      // Load User Image
-      document.getElementById('loginImageContainer').innerHTML = SVG_IMAGES[user.image] || SVG_IMAGES['svg-grid'];
+      // Load User Image (SVG preset or custom data URL image)
+      const container = document.getElementById('loginImageContainer');
+      if (user.image.startsWith('data:image/')) {
+        container.innerHTML = `<img src="${user.image}" alt="Custom Security Image" style="max-width:100%; height:auto; display:block; user-select:none;" />`;
+      } else {
+        container.innerHTML = SVG_IMAGES[user.image] || SVG_IMAGES['svg-grid'];
+      }
       resetLoginClicks();
     }
 
@@ -941,16 +1022,19 @@ python manage.py runserver 0.0.0.0:8000
         return;
       }
 
-      tbody.innerHTML = db.map(u => `
+      tbody.innerHTML = db.map(u => {
+        const imageLabel = u.image.startsWith('data:image/') ? '[Custom System Upload]' : u.image;
+        return `
         <tr>
           <td><strong>${u.username}</strong></td>
           <td>${u.email}</td>
           <td>${u.contact}</td>
-          <td><span style="font-family:monospace; color:var(--accent-secondary);">${u.image}</span></td>
+          <td><span style="font-family:monospace; color:var(--accent-secondary);">${imageLabel}</span></td>
           <td><small style="font-family:monospace; color:var(--text-muted);">${u.points.map(p => `(${p.x},${p.y})`).join(' ')}</small></td>
           <td><button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="deleteUser('${u.username}')">Delete</button></td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function deleteUser(username) {
