@@ -279,6 +279,10 @@
       background: var(--accent-danger);
     }
 
+    .btn-danger:hover {
+      background: #dc2626;
+    }
+
     /* Image Selector & Canvas Area */
     .image-picker {
       display: grid;
@@ -503,9 +507,9 @@
           <p>Upload any personal photo or custom security image directly from your computer to use as your graphical password canvas.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🎯</div>
-          <h3>Dynamic Coordinate Matching</h3>
-          <p>Configurable pixel tolerance algorithms verify click precision while accommodating slight user input variations.</p>
+          <div class="feature-icon">🔑</div>
+          <h3>Admin Control Center</h3>
+          <p>Secure administrator panel to manage registered users, monitor graphical password coordinate sets, and reset accounts.</p>
         </div>
       </div>
     </div>
@@ -651,15 +655,49 @@
       </div>
     </div>
 
-    <!-- TAB 4: ADMIN -->
+    <!-- TAB 4: ADMIN (WITH LOGIN SCREEN) -->
     <div id="tab-admin" class="tab-content">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+      <!-- Admin Login View -->
+      <div id="adminLoginArea" class="card" style="max-width: 480px; margin: 0 auto;">
+        <div style="text-align:center; margin-bottom:1.5rem;">
+          <div style="width:56px; height:56px; background:rgba(99,102,241,0.15); border-radius:14px; color:var(--accent-primary); display:inline-flex; align-items:center; justify-content:center; margin-bottom:1rem;">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 11h8M12 7v8"/></svg>
+          </div>
+          <h2>Admin Login</h2>
+          <p style="color:var(--text-muted); font-size:0.9rem;">Sign in to access administrator management controls.</p>
+        </div>
+
+        <div id="adminLoginAlert"></div>
+
+        <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+          <div class="form-group">
+            <label>Admin Username</label>
+            <input type="text" id="adminUser" class="form-control" required placeholder="admin" value="admin" />
+          </div>
+          <div class="form-group">
+            <label>Admin Password</label>
+            <input type="password" id="adminPass" class="form-control" required placeholder="admin" value="admin" />
+          </div>
+
+          <div class="alert alert-info" style="font-size:0.85rem; padding:0.6rem 0.9rem;">
+            💡 <strong>Default Admin Credentials:</strong> Username: <code>admin</code> | Password: <code>admin</code>
+          </div>
+
+          <button type="submit" class="btn" style="width:100%; margin-top:0.5rem;">Login as Admin</button>
+        </form>
+      </div>
+
+      <!-- Admin Authenticated Screen -->
+      <div id="adminDashboardArea" class="card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:12px;">
           <div>
             <h2>Admin Management Portal</h2>
             <p style="color:var(--text-muted);">Registered user credentials & graphical coordinate database.</p>
           </div>
-          <button class="btn btn-secondary" onclick="seedSampleData()">Add Demo Users</button>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-secondary" onclick="seedSampleData()">Add Demo User</button>
+            <button class="btn btn-danger" onclick="handleAdminLogout()">Logout Admin</button>
+          </div>
         </div>
 
         <div class="table-responsive">
@@ -720,6 +758,7 @@ python manage.py runserver 0.0.0.0:8000
     let regClicks = [];
     let loginClicks = [];
     let currentLoginUser = null;
+    let isAdminLoggedIn = false;
 
     const SVG_IMAGES = {
       'svg-grid': `<svg width="400" height="300" viewBox="0 0 400 300" style="background:#1e293b; width:100%; height:auto;">
@@ -786,7 +825,42 @@ python manage.py runserver 0.0.0.0:8000
       if (tabMap[tabId] !== undefined) navBtns[tabMap[tabId]].classList.add('active');
 
       if (tabId === 'register') renderRegImage();
-      if (tabId === 'admin') renderAdminTable();
+      if (tabId === 'admin') checkAdminView();
+    }
+
+    // Admin Auth Logic
+    function checkAdminView() {
+      if (isAdminLoggedIn) {
+        document.getElementById('adminLoginArea').style.display = 'none';
+        document.getElementById('adminDashboardArea').style.display = 'block';
+        renderAdminTable();
+      } else {
+        document.getElementById('adminLoginArea').style.display = 'block';
+        document.getElementById('adminDashboardArea').style.display = 'none';
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value.trim();
+      const alertDiv = document.getElementById('adminLoginAlert');
+
+      if (u === 'admin' && p === 'admin') {
+        isAdminLoggedIn = true;
+        alertDiv.innerHTML = '';
+        checkAdminView();
+      } else {
+        alertDiv.innerHTML = '<div class="alert alert-danger">Invalid Admin credentials! Default: admin / admin</div>';
+      }
+    }
+
+    function handleAdminLogout() {
+      isAdminLoggedIn = false;
+      document.getElementById('adminLoginForm').reset();
+      document.getElementById('adminUser').value = 'admin';
+      document.getElementById('adminPass').value = 'admin';
+      checkAdminView();
     }
 
     // Custom File Upload Trigger
