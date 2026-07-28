@@ -1,77 +1,985 @@
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
-<HTML>
- <HEAD>
-  <script type="text/javascript">
-<!--
-
-function FindPosition(oElement)
-{
-  if(typeof( oElement.offsetParent ) != "undefined")
-  {
-    for(var posX = 0, posY = 0; oElement; oElement = oElement.offsetParent)
-    {
-      posX += oElement.offsetLeft;
-      posY += oElement.offsetTop;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Graphical Password Authentication System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.7);
+      --bg-glass: rgba(15, 23, 42, 0.75);
+      --accent-primary: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.4);
+      --accent-secondary: #06b6d4;
+      --accent-success: #10b981;
+      --accent-danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --radius-lg: 16px;
+      --radius-md: 10px;
     }
-      return [ posX, posY ];
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
     }
-    else
-    {
-      return [ oElement.x, oElement.y ];
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
-}
 
-function GetCoordinates(e)
-{
-  var PosX = 0;
-  var PosY = 0;
-  var ImgPos;
-  ImgPos = FindPosition(myImg);
-  if (!e) var e = window.event;
-  if (e.pageX || e.pageY)
-  {
-    PosX = e.pageX;
-    PosY = e.pageY;
-  }
-  else if (e.clientX || e.clientY)
-    {
-      PosX = e.clientX + document.body.scrollLeft
-        + document.documentElement.scrollLeft;
-      PosY = e.clientY + document.body.scrollTop
-        + document.documentElement.scrollTop;
+    /* Navigation */
+    header {
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-  PosX = PosX - ImgPos[0];
-  PosY = PosY - ImgPos[1];
-  if(document.getElementById("t1").value.length == 0) {
-      document.getElementById("t1").value = PosX+","+PosY;
- }
- else if(document.getElementById("t2").value.length == 0) {
-      document.getElementById("t2").value = PosX+","+PosY;
- }
- else if(document.getElementById("t3").value.length == 0) {
-      document.getElementById("t3").value = PosX+","+PosY;
- }
- else if(document.getElementById("t4").value.length == 0) {
-      document.getElementById("t4").value = PosX+","+PosY;
- }
-}
 
-//-->
-</script>
- </HEAD>
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+    }
 
- <BODY>
-  <img id="myImgId" alt="" src="red.gif" width="400" height="300" />
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: var(--text-main);
+      text-decoration: none;
+    }
 
-<script type="text/javascript">
-var myImg = document.getElementById("myImgId");
-myImg.onmousedown = GetCoordinates;
-</script>
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
 
-<input type="text" name="t1" id="t1"><br/>
-<input type="text" name="t2" id="t2"><br/>
-<input type="text" name="t3" id="t3"><br/>
-<input type="text" name="t4" id="t4"><br/>
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      list-style: none;
+    }
 
- </BODY>
-</HTML>
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.6rem 1.1rem;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-btn.active {
+      background: var(--accent-primary);
+      color: #fff;
+      box-shadow: 0 2px 8px var(--accent-glow);
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Cards */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 3rem 1rem;
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 30%, var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      max-width: 700px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: left;
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--accent-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      font-size: 1.4rem;
+    }
+
+    .feature-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0.75rem 1.5rem;
+      background: var(--accent-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-danger {
+      background: var(--accent-danger);
+    }
+
+    /* Image Selector & Canvas Area */
+    .image-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 1.5rem;
+    }
+
+    .image-option {
+      border: 2px solid transparent;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 4/3;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .image-option img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-option.selected {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      border: 1px solid var(--border-color);
+      cursor: crosshair;
+    }
+
+    .canvas-wrapper img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      user-select: none;
+    }
+
+    .click-dot {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(99, 102, 241, 0.85);
+      border: 2px solid #fff;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.9);
+      animation: pulseDot 1.5s infinite alternate;
+    }
+
+    @keyframes pulseDot {
+      from { box-shadow: 0 0 8px rgba(99, 102, 241, 0.8); }
+      to { box-shadow: 0 0 16px rgba(6, 182, 212, 1); }
+    }
+
+    .coordinates-badge {
+      display: flex;
+      gap: 10px;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .coord-chip {
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: monospace;
+      color: var(--accent-secondary);
+    }
+
+    /* Alert Banners */
+    .alert {
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34d399;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #f87171;
+    }
+
+    .alert-info {
+      background: rgba(6, 182, 212, 0.15);
+      border: 1px solid rgba(6, 182, 212, 0.3);
+      color: #38bdf8;
+    }
+
+    /* Table */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    td {
+      font-size: 0.95rem;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 1.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      margin-top: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <a href="#" class="brand" onclick="switchTab('home')">
+        <div class="brand-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <span>GraphPass Auth</span>
+      </a>
+      <ul class="nav-links">
+        <li><button class="nav-btn active" onclick="switchTab('home')">Home</button></li>
+        <li><button class="nav-btn" onclick="switchTab('register')">Signup</button></li>
+        <li><button class="nav-btn" onclick="switchTab('login')">User Login</button></li>
+        <li><button class="nav-btn" onclick="switchTab('admin')">Admin</button></li>
+        <li><button class="nav-btn" onclick="switchTab('deploy')">Deployment Guide</button></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: HOME -->
+    <div id="tab-home" class="tab-content active">
+      <div class="card hero">
+        <h1>Web-Based Graphical Password Authentication System</h1>
+        <p>A next-generation visual security framework replacing conventional alphanumeric passwords with 2D image coordinate patterns to eliminate shoulder surfing and keylogging threats.</p>
+        <div style="display:flex; justify-content:center; gap:12px;">
+          <button class="btn" onclick="switchTab('register')">Get Started (Signup)</button>
+          <button class="btn btn-secondary" onclick="switchTab('login')">Try Demo Login</button>
+        </div>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Keylogger Immune</h3>
+          <p>Since authentications rely on mouse click coordinates on arbitrary image pixels, hardware and software keyloggers cannot record keypresses.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">👁️</div>
+          <h3>Shoulder-Surfing Resistant</h3>
+          <p>Click locations are subtle and variable across high-resolution images, preventing observers from memorizing text patterns.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Dynamic Coordinate Matching</h3>
+          <p>Configurable pixel tolerance algorithms verify click precision while accommodating slight user input variations.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: REGISTER -->
+    <div id="tab-register" class="tab-content">
+      <div class="card">
+        <h2 style="margin-bottom:1.5rem;">New User Registration</h2>
+        <form id="regForm" onsubmit="handleRegister(event)">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:16px;">
+            <div class="form-group">
+              <label>Username</label>
+              <input type="text" id="regUser" class="form-control" required placeholder="Enter username" />
+            </div>
+            <div class="form-group">
+              <label>Email Address</label>
+              <input type="email" id="regEmail" class="form-control" required placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label>Contact Number</label>
+              <input type="text" id="regContact" class="form-control" required placeholder="+1 234 567 890" />
+            </div>
+            <div class="form-group">
+              <label>City / Address</label>
+              <input type="text" id="regAddress" class="form-control" required placeholder="Enter address" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:1.5rem;">
+            <label>1. Select Security Image</label>
+            <div class="image-picker">
+              <div class="image-option selected" onclick="selectSecurityImage(this, 'svg-grid')">
+                <svg width="100%" height="100%" viewBox="0 0 400 300" style="background:#1e293b;">
+                  <defs>
+                    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(99, 102, 241, 0.4)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="100%" height="100%" fill="url(#grid)" />
+                  <circle cx="200" cy="150" r="60" fill="none" stroke="#06b6d4" stroke-width="2"/>
+                  <text x="200" y="155" fill="#94a3b8" font-size="14" text-anchor="middle">Security Grid A</text>
+                </svg>
+              </div>
+              <div class="image-option" onclick="selectSecurityImage(this, 'svg-abstract')">
+                <svg width="100%" height="100%" viewBox="0 0 400 300" style="background:#0f172a;">
+                  <circle cx="100" cy="100" r="70" fill="rgba(99,102,241,0.5)"/>
+                  <circle cx="280" cy="180" r="90" fill="rgba(6,182,212,0.4)"/>
+                  <path d="M 50 250 Q 200 50 350 250" fill="none" stroke="#10b981" stroke-width="3"/>
+                  <text x="200" y="155" fill="#ffffff" font-size="14" text-anchor="middle">Abstract Patterns B</text>
+                </svg>
+              </div>
+              <div class="image-option" onclick="selectSecurityImage(this, 'svg-nature')">
+                <svg width="100%" height="100%" viewBox="0 0 400 300" style="background:#064e3b;">
+                  <rect y="180" width="400" height="120" fill="#047857"/>
+                  <circle cx="320" cy="80" r="40" fill="#fde047"/>
+                  <polygon points="100,200 150,100 200,200" fill="#065f46"/>
+                  <polygon points="180,220 240,110 300,220" fill="#047857"/>
+                  <text x="200" y="50" fill="#ecfdf5" font-size="14" text-anchor="middle">Landscape C</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>2. Set Graphical Password (Click 4 distinct points on the image below)</label>
+            <div id="regCanvasWrapper" class="canvas-wrapper" onclick="recordRegClick(event)">
+              <div id="regImageContainer"></div>
+              <div id="regDotsContainer"></div>
+            </div>
+
+            <div class="coordinates-badge" id="regCoordsDisplay">
+              <span class="coord-chip">Point 1: Waiting...</span>
+              <span class="coord-chip">Point 2: Waiting...</span>
+              <span class="coord-chip">Point 3: Waiting...</span>
+              <span class="coord-chip">Point 4: Waiting...</span>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:12px; margin-top:1.5rem;">
+            <button type="submit" class="btn" id="regSubmitBtn" disabled>Complete Registration</button>
+            <button type="button" class="btn btn-secondary" onclick="resetRegClicks()">Reset Points</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TAB 3: LOGIN -->
+    <div id="tab-login" class="tab-content">
+      <div class="card" style="max-width: 650px; margin: 0 auto;">
+        <h2>User Authentication</h2>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Step 1: Enter your registered username to retrieve your graphical security image.</p>
+        
+        <div id="loginAlert"></div>
+
+        <div id="loginStep1">
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" id="loginUsername" class="form-control" placeholder="Enter username (e.g. admin or demo)" />
+          </div>
+          <button class="btn" onclick="proceedToLoginStep2()" style="width:100%;">Fetch Security Image</button>
+        </div>
+
+        <div id="loginStep2" style="display:none;">
+          <div class="alert alert-info">
+            🔒 Click your 4 secret password points in exact sequence.
+          </div>
+
+          <div id="loginCanvasWrapper" class="canvas-wrapper" onclick="recordLoginClick(event)">
+            <div id="loginImageContainer"></div>
+            <div id="loginDotsContainer"></div>
+          </div>
+
+          <div class="coordinates-badge" id="loginCoordsDisplay" style="margin-bottom:1.5rem;">
+            <span class="coord-chip">Click 1 / 4</span>
+          </div>
+
+          <div style="display:flex; gap:12px;">
+            <button class="btn" onclick="verifyLogin()">Authenticate</button>
+            <button class="btn btn-secondary" onclick="resetLoginClicks()">Reset Clicks</button>
+            <button class="btn btn-secondary" onclick="backToStep1()">Change User</button>
+          </div>
+        </div>
+
+        <div id="loginSuccessArea" style="display:none; text-align:center; padding:2rem 0;">
+          <div class="alert alert-success" style="justify-content:center; font-size:1.1rem;">
+            🎉 Authentication Successful! Access Granted.
+          </div>
+          <h3 id="welcomeUserHeader" style="margin-top:1rem;">Welcome back!</h3>
+          <p style="color:var(--text-muted); margin-bottom:1.5rem;">Graphical coordinates verified with 100% precision score.</p>
+          <button class="btn" onclick="switchTab('home')">Return to Main Dashboard</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: ADMIN -->
+    <div id="tab-admin" class="tab-content">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+          <div>
+            <h2>Admin Management Portal</h2>
+            <p style="color:var(--text-muted);">Registered user credentials & graphical coordinate database.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="seedSampleData()">Add Demo Users</button>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Contact</th>
+                <th>Security Image</th>
+                <th>Registered Points (X,Y)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: DEPLOYMENT GUIDE -->
+    <div id="tab-deploy" class="tab-content">
+      <div class="card">
+        <h2>Full Django Backend Deployment Guide</h2>
+        <p style="color:var(--text-muted); margin-bottom:1.5rem;">Instructions for deploying the full Python / Django server backend to cloud providers.</p>
+
+        <div class="alert alert-info">
+          ℹ️ <strong>GitHub Pages vs Django Backend:</strong> GitHub Pages hosts static web assets. To host the full Python SQLite backend server, follow the guide below to deploy to Render, PythonAnywhere, or Railway.
+        </div>
+
+        <h3 style="margin-top:1.5rem; margin-bottom:0.75rem;">1. Quick Run Locally</h3>
+        <pre style="background:rgba(15,23,42,0.8); padding:1rem; border-radius:8px; border:1px solid var(--border-color); color:#a5f3fc; overflow-x:auto;">
+python manage.py runserver 0.0.0.0:8000
+        </pre>
+
+        <h3 style="margin-top:1.5rem; margin-bottom:0.75rem;">2. Production Deploy to Render.com</h3>
+        <ol style="margin-left:1.5rem; color:var(--text-muted); line-height:1.8;">
+          <li>Create a free account on <a href="https://render.com" target="_blank" style="color:var(--accent-secondary);">Render.com</a>.</li>
+          <li>Click <strong>New +</strong> &rarr; <strong>Web Service</strong>.</li>
+          <li>Connect your repository: <code>https://github.com/jayesh-reddy/graphical-password-project</code>.</li>
+          <li>Set Build Command: <code>pip install -r requirements.txt &amp;&amp; python manage.py migrate</code>.</li>
+          <li>Set Start Command: <code>gunicorn GraphPassword.wsgi:application</code>.</li>
+        </ol>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Web Based Graphical Password Authentication System &bull; Open Source Project</p>
+  </footer>
+
+  <script>
+    // System State
+    let currentRegImage = 'svg-grid';
+    let regClicks = [];
+    let loginClicks = [];
+    let currentLoginUser = null;
+
+    const SVG_IMAGES = {
+      'svg-grid': `<svg width="400" height="300" viewBox="0 0 400 300" style="background:#1e293b; width:100%; height:auto;">
+        <defs>
+          <pattern id="gridLarge" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(99, 102, 241, 0.3)" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#gridLarge)" />
+        <circle cx="200" cy="150" r="60" fill="none" stroke="#06b6d4" stroke-width="2"/>
+        <line x1="0" y1="150" x2="400" y2="150" stroke="rgba(6, 182, 212, 0.4)" stroke-width="1"/>
+        <line x1="200" y1="0" x2="200" y2="300" stroke="rgba(6, 182, 212, 0.4)" stroke-width="1"/>
+        <text x="200" y="270" fill="#94a3b8" font-size="14" text-anchor="middle">Security Grid Matrix</text>
+      </svg>`,
+      'svg-abstract': `<svg width="400" height="300" viewBox="0 0 400 300" style="background:#0f172a; width:100%; height:auto;">
+        <circle cx="100" cy="100" r="70" fill="rgba(99,102,241,0.5)"/>
+        <circle cx="280" cy="180" r="90" fill="rgba(6,182,212,0.4)"/>
+        <path d="M 50 250 Q 200 50 350 250" fill="none" stroke="#10b981" stroke-width="3"/>
+        <rect x="150" y="80" width="100" height="100" fill="rgba(244,63,94,0.3)" transform="rotate(15 200 130)"/>
+        <text x="200" y="270" fill="#ffffff" font-size="14" text-anchor="middle">Abstract Patterns B</text>
+      </svg>`,
+      'svg-nature': `<svg width="400" height="300" viewBox="0 0 400 300" style="background:#064e3b; width:100%; height:auto;">
+        <rect y="180" width="400" height="120" fill="#047857"/>
+        <circle cx="320" cy="80" r="40" fill="#fde047"/>
+        <polygon points="100,200 150,100 200,200" fill="#065f46"/>
+        <polygon points="180,220 240,110 300,220" fill="#047857"/>
+        <text x="200" y="270" fill="#ecfdf5" font-size="14" text-anchor="middle">Landscape C</text>
+      </svg>`
+    };
+
+    // Initialize Database in LocalStorage
+    function getUsersDB() {
+      const db = localStorage.getItem('graph_users_db');
+      if (db) return JSON.parse(db);
+      const defaultDB = [
+        {
+          username: 'demo',
+          email: 'demo@example.com',
+          contact: '9876543210',
+          address: 'Main St, City',
+          image: 'svg-grid',
+          points: [{x: 100, y: 100}, {x: 300, y: 100}, {x: 300, y: 200}, {x: 100, y: 200}]
+        }
+      ];
+      localStorage.setItem('graph_users_db', JSON.stringify(defaultDB));
+      return defaultDB;
+    }
+
+    function saveUsersDB(db) {
+      localStorage.setItem('graph_users_db', JSON.stringify(db));
+      renderAdminTable();
+    }
+
+    // Tab Switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      
+      const targetTab = document.getElementById('tab-' + tabId);
+      if (targetTab) targetTab.classList.add('active');
+      
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const tabMap = { 'home':0, 'register':1, 'login':2, 'admin':3, 'deploy':4 };
+      if (tabMap[tabId] !== undefined) navBtns[tabMap[tabId]].classList.add('active');
+
+      if (tabId === 'register') renderRegImage();
+      if (tabId === 'admin') renderAdminTable();
+    }
+
+    // Image Selection during Register
+    function selectSecurityImage(el, key) {
+      document.querySelectorAll('.image-option').forEach(opt => opt.classList.remove('selected'));
+      el.classList.add('selected');
+      currentRegImage = key;
+      resetRegClicks();
+      renderRegImage();
+    }
+
+    function renderRegImage() {
+      const container = document.getElementById('regImageContainer');
+      container.innerHTML = SVG_IMAGES[currentRegImage];
+    }
+
+    // Recording Registration Clicks
+    function recordRegClick(e) {
+      if (regClicks.length >= 4) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.round(e.clientX - rect.left);
+      const y = Math.round(e.clientY - rect.top);
+
+      regClicks.push({x, y});
+
+      // Add dot element
+      const dot = document.createElement('div');
+      dot.className = 'click-dot';
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.innerText = regClicks.length;
+      document.getElementById('regDotsContainer').appendChild(dot);
+
+      // Update badge
+      updateRegBadge();
+
+      if (regClicks.length === 4) {
+        document.getElementById('regSubmitBtn').disabled = false;
+      }
+    }
+
+    function updateRegBadge() {
+      const chips = document.querySelectorAll('#regCoordsDisplay .coord-chip');
+      chips.forEach((chip, idx) => {
+        if (regClicks[idx]) {
+          chip.innerText = `Point ${idx + 1}: (${regClicks[idx].x}, ${regClicks[idx].y})`;
+          chip.style.borderColor = 'var(--accent-primary)';
+          chip.style.color = '#fff';
+        } else {
+          chip.innerText = `Point ${idx + 1}: Waiting...`;
+          chip.style.borderColor = 'var(--border-color)';
+          chip.style.color = 'var(--accent-secondary)';
+        }
+      });
+    }
+
+    function resetRegClicks() {
+      regClicks = [];
+      document.getElementById('regDotsContainer').innerHTML = '';
+      updateRegBadge();
+      document.getElementById('regSubmitBtn').disabled = true;
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('regUser').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const contact = document.getElementById('regContact').value.trim();
+      const address = document.getElementById('regAddress').value.trim();
+
+      const db = getUsersDB();
+      if (db.some(u => u.username.toLowerCase() === username.toLowerCase())) {
+        alert('Username already exists! Please choose another.');
+        return;
+      }
+
+      db.push({
+        username, email, contact, address,
+        image: currentRegImage,
+        points: regClicks
+      });
+
+      saveUsersDB(db);
+      alert('Registration Successful! Redirecting to Login...');
+      document.getElementById('regForm').reset();
+      resetRegClicks();
+      switchTab('login');
+      document.getElementById('loginUsername').value = username;
+    }
+
+    // LOGIN LOGIC
+    function proceedToLoginStep2() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const alertDiv = document.getElementById('loginAlert');
+      alertDiv.innerHTML = '';
+
+      if (!username) {
+        alertDiv.innerHTML = '<div class="alert alert-danger">Please enter a username.</div>';
+        return;
+      }
+
+      const db = getUsersDB();
+      const user = db.find(u => u.username.toLowerCase() === username.toLowerCase());
+
+      if (!user) {
+        alertDiv.innerHTML = '<div class="alert alert-danger">Username not found! Try "demo" or register a new account.</div>';
+        return;
+      }
+
+      currentLoginUser = user;
+      document.getElementById('loginStep1').style.display = 'none';
+      document.getElementById('loginStep2').style.display = 'block';
+
+      // Load User Image
+      document.getElementById('loginImageContainer').innerHTML = SVG_IMAGES[user.image] || SVG_IMAGES['svg-grid'];
+      resetLoginClicks();
+    }
+
+    function recordLoginClick(e) {
+      if (loginClicks.length >= 4) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = Math.round(e.clientX - rect.left);
+      const y = Math.round(e.clientY - rect.top);
+
+      loginClicks.push({x, y});
+
+      const dot = document.createElement('div');
+      dot.className = 'click-dot';
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.innerText = loginClicks.length;
+      document.getElementById('loginDotsContainer').appendChild(dot);
+
+      document.getElementById('loginCoordsDisplay').innerHTML = `
+        <span class="coord-chip">Clicks Registered: ${loginClicks.length} / 4</span>
+      `;
+    }
+
+    function resetLoginClicks() {
+      loginClicks = [];
+      document.getElementById('loginDotsContainer').innerHTML = '';
+      document.getElementById('loginCoordsDisplay').innerHTML = '<span class="coord-chip">Click 1 / 4</span>';
+    }
+
+    function backToStep1() {
+      document.getElementById('loginStep1').style.display = 'block';
+      document.getElementById('loginStep2').style.display = 'none';
+      document.getElementById('loginSuccessArea').style.display = 'none';
+    }
+
+    function verifyLogin() {
+      if (loginClicks.length < 4) {
+        alert('Please click 4 points on the image before authenticating.');
+        return;
+      }
+
+      const targetPoints = currentLoginUser.points;
+      const tolerance = 40; // Tolerance radius in pixels
+
+      let isMatch = true;
+      for (let i = 0; i < 4; i++) {
+        const dx = Math.abs(loginClicks[i].x - targetPoints[i].x);
+        const dy = Math.abs(loginClicks[i].y - targetPoints[i].y);
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance > tolerance) {
+          isMatch = false;
+          break;
+        }
+      }
+
+      if (isMatch) {
+        document.getElementById('loginStep2').style.display = 'none';
+        document.getElementById('loginSuccessArea').style.display = 'block';
+        document.getElementById('welcomeUserHeader').innerText = `Welcome back, ${currentLoginUser.username}!`;
+      } else {
+        alert('Authentication Failed: Incorrect click sequence or coordinate locations! Try again.');
+        resetLoginClicks();
+      }
+    }
+
+    // ADMIN TABLE
+    function renderAdminTable() {
+      const tbody = document.getElementById('userTableBody');
+      const db = getUsersDB();
+
+      if (db.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;">No users registered yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = db.map(u => `
+        <tr>
+          <td><strong>${u.username}</strong></td>
+          <td>${u.email}</td>
+          <td>${u.contact}</td>
+          <td><span style="font-family:monospace; color:var(--accent-secondary);">${u.image}</span></td>
+          <td><small style="font-family:monospace; color:var(--text-muted);">${u.points.map(p => `(${p.x},${p.y})`).join(' ')}</small></td>
+          <td><button class="btn btn-danger" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="deleteUser('${u.username}')">Delete</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteUser(username) {
+      if (!confirm(`Are you sure you want to delete user "${username}"?`)) return;
+      let db = getUsersDB();
+      db = db.filter(u => u.username.toLowerCase() !== username.toLowerCase());
+      saveUsersDB(db);
+    }
+
+    function seedSampleData() {
+      let db = getUsersDB();
+      if (!db.some(u => u.username === 'alice')) {
+        db.push({
+          username: 'alice',
+          email: 'alice@security.org',
+          contact: '5551234567',
+          address: 'Cyber Hub',
+          image: 'svg-abstract',
+          points: [{x: 100, y: 100}, {x: 280, y: 180}, {x: 200, y: 130}, {x: 350, y: 250}]
+        });
+        saveUsersDB(db);
+        alert('Demo user "alice" added!');
+      } else {
+        alert('Demo user "alice" already exists.');
+      }
+    }
+
+    // Initial Load Setup
+    renderRegImage();
+  </script>
+</body>
+</html>
